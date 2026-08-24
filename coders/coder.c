@@ -6,7 +6,7 @@
 /*   By: dmavrovo <dmavrovo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/24 19:25:42 by dmavrovo          #+#    #+#             */
-/*   Updated: 2026/08/24 19:25:54 by dmavrovo         ###   ########.fr       */
+/*   Updated: 2026/08/24 19:34:29 by dmavrovo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,41 +15,31 @@
 
 void	coder_init(t_coder *c, t_dongle *left, t_dongle *right, t_args *args)
 {
-	c->left = left;
-	c->right = right;
+	if (left < right)
+	{
+		c->left = left;
+		c->right = right;
+	}
+	else
+	{
+		c->left = right;
+		c->right = left;
+	}
 	c->args = args;
 	c->last_compile_start = get_time_ms();
 	c->compile_count = 0;
 	pthread_mutex_init(&c->progress_lock, NULL);
 }
 
-static void	select_dongles(t_coder *c, t_dongle **first, t_dongle **second)
-{
-	if (c->left < c->right)
-	{
-		*first = c->left;
-		*second = c->right;
-	}
-	else
-	{
-		*first = c->right;
-		*second = c->left;
-	}
-}
-
 static int	take_dongles(t_coder *c, long deadline)
 {
-	t_dongle	*first;
-	t_dongle	*second;
-
-	select_dongles(c, &first, &second);
-	if (dongle_acquire(first, c->id, deadline, c->stop) != 0)
+	if (dongle_acquire(c->left, c->id, deadline, c->stop) != 0)
 		return (-1);
 	log_event(c->logger, get_time_ms() - c->start_time,
 		c->id, "has taken a dongle");
-	if (dongle_acquire(second, c->id, deadline, c->stop) != 0)
+	if (dongle_acquire(c->right, c->id, deadline, c->stop) != 0)
 	{
-		dongle_release(first);
+		dongle_release(c->left);
 		return (-1);
 	}
 	log_event(c->logger, get_time_ms() - c->start_time,
@@ -88,8 +78,6 @@ void	*coder_run(void *arg)
 	while (!stop_check(c->stop))
 	{
 		if (compile(c) != 0)
-			break ;
-		if (stop_check(c->stop))
 			break ;
 		log_event(c->logger, get_time_ms() - c->start_time,
 			c->id, "is debugging");
