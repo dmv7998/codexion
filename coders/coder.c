@@ -6,7 +6,7 @@
 /*   By: dmavrovo <dmavrovo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/24 19:25:42 by dmavrovo          #+#    #+#             */
-/*   Updated: 2026/08/24 19:34:29 by dmavrovo         ###   ########.fr       */
+/*   Updated: 2026/08/25 11:32:50 by dmavrovo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,8 @@ void	*coder_run(void *arg)
 	while (!stop_check(c->stop))
 	{
 		if (compile(c) != 0)
+			break ;
+		if (stop_check(c->stop))
 			break ;
 		log_event(c->logger, get_time_ms() - c->start_time,
 			c->id, "is debugging");
