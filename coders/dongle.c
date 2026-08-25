@@ -6,7 +6,7 @@
 /*   By: dmavrovo <dmavrovo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/24 19:35:37 by dmavrovo          #+#    #+#             */
-/*   Updated: 2026/08/24 19:35:54 by dmavrovo         ###   ########.fr       */
+/*   Updated: 2026/08/25 11:00:46 by dmavrovo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ int	dongle_acquire(t_dongle *d, int coder_id, long deadline, t_stop *stop)
 		deadline = d->arrival_counter++;
 	pqueue_push(&d->queue, coder_id, deadline);
 	wait_turn(d, coder_id, stop);
-	stopped = stop_check(stop);	
+	stopped = stop_check(stop);
 	if (stopped)
 		pqueue_remove(&d->queue, coder_id);
 	else
