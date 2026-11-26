@@ -6,7 +6,7 @@
 /*   By: dmavrovo <dmavrovo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/24 19:40:49 by dmavrovo          #+#    #+#             */
-/*   Updated: 2026/08/25 11:12:05 by dmavrovo         ###   ########.fr       */
+/*   Updated: 2026/08/25 13:40:57 by dmavrovo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,11 @@ int	pqueue_pop_min(t_pqueue *pq)
 		winner = 1;
 	else if (!pq->slots[1].used)
 		winner = 0;
-	else if (pq->slots[0].priority <= pq->slots[1].priority)
+	else if (pq->slots[0].priority < pq->slots[1].priority)
+		winner = 0;
+	else if (pq->slots[1].priority < pq->slots[0].priority)
+		winner = 1;
+	else if (pq->slots[0].coder_id > pq->slots[1].coder_id)
 		winner = 0;
 	else
 		winner = 1;
@@ -66,7 +70,11 @@ int	pqueue_peek_min(t_pqueue *pq)
 		return (pq->slots[1].coder_id);
 	if (!pq->slots[1].used)
 		return (pq->slots[0].coder_id);
-	if (pq->slots[0].priority <= pq->slots[1].priority)
+	if (pq->slots[0].priority < pq->slots[1].priority)
+		return (pq->slots[0].coder_id);
+	if (pq->slots[1].priority < pq->slots[0].priority)
+		return (pq->slots[1].coder_id);
+	if (pq->slots[0].coder_id > pq->slots[1].coder_id)
 		return (pq->slots[0].coder_id);
 	return (pq->slots[1].coder_id);
 }
